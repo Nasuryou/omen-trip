@@ -949,7 +949,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.62);padding:3.5rem 2rem 2re
           <div class="fg"><label data-id="Nama Lengkap *" data-en="Full Name *">Nama Lengkap *</label><input type="text" id="f-nama" placeholder="Contoh: Budi Santoso"/></div>
           <div class="fg-row">
             <div class="fg"><label data-id="No. WhatsApp *" data-en="WhatsApp No. *">No. WhatsApp *</label><input type="tel" id="f-wa" placeholder="081234567890"/><div class="fg-hint" data-id="Untuk konfirmasi pesanan" data-en="For order confirmation">Untuk konfirmasi pesanan</div></div>
-            <div class="fg"><label data-id="Jumlah Orang *" data-en="Number of People *">Jumlah Orang *</label><select id="f-jml"><option value="" data-id="-- Pilih --" data-en="-- Select --">-- Pilih --</option><option>1 orang</option><option>2 orang</option><option>3 orang</option><option>4 orang</option><option>5 orang</option><option>6 orang</option><option>7 orang</option><option>8 orang</option><option>9 orang</option><option>10 orang</option></select></div>
+            <div class="fg"><label data-id="Jumlah Orang *" data-en="Number of People *">Jumlah Orang *</label><select id="f-jml"><option value="" data-id="-- Pilih --" data-en="-- Select --">-- Pilih --</option></select></div>
           </div>
           <div class="fg">
             <label data-id="Tanggal Keberangkatan *" data-en="Departure Date *">Tanggal Keberangkatan *</label>
@@ -1339,6 +1339,7 @@ const CFG = {
     templateId: "template_lwzb29g",
     publicKey: "FTjV4Xfya7eD-_JlA"
   },
+  maxPeserta: 50,
   sheetsWebhook: "https://script.google.com/macros/s/AKfycbyK37IbUwyTILAaz3tyEi1iBp1qw7M043_F0965Lfkr06RpudMLZHWRGvKSasWNW9QBvg/exec",
   driveLookup: "https://script.google.com/macros/s/AKfycbztcbgvEziXlfx-QTneZZ934B9r6XKprbUqlRy0RkQY2JZcVK5vLruoZL8BQi2ayUak/exec",
   paket: [
@@ -1347,6 +1348,11 @@ const CFG = {
     {id:3,nama:"Private Tour Guide",durasi:"Custom",harga:27000,teks:"¥27.000",uang:"JPY",dp:50}
   ]
 };
+
+(function isiPilihanJumlah() {
+  const sel = document.getElementById('f-jml');
+  for (let n = 1; n <= CFG.maxPeserta; n++) sel.add(new Option(n + ' orang'));
+})();
 
 let lang = 'id';
 let picked = null;
