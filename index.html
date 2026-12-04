@@ -1330,7 +1330,6 @@ footer{background:var(--ink);color:rgba(255,255,255,.62);padding:3.5rem 2rem 2re
 </div>
 
 
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js" integrity="sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS" crossorigin="anonymous"></script>
 <script>
 const CFG = {
   wa: "818095803259",
@@ -1348,10 +1347,6 @@ const CFG = {
     {id:3,nama:"Private Tour Guide",durasi:"Custom",harga:27000,teks:"¥27.000",uang:"JPY",dp:50}
   ]
 };
-
-if (window.emailjs && CFG.emailjs.publicKey !== "YOUR_EMAILJS_PUBLIC_KEY") {
-  emailjs.init({ publicKey: CFG.emailjs.publicKey });
-}
 
 let lang = 'id';
 let picked = null;
@@ -1544,9 +1539,18 @@ function kirimWA() {
   setTimeout(() => goStep(4), 600);
 }
 
+// Memanggil REST API EmailJS langsung, bukan lewat SDK-nya: SDK menunggu
+// (await) dulu sebelum fetch, memakai JSON yang butuh preflight CORS, dan
+// tanpa keepalive — jadi request sering belum keluar saat WhatsApp terbuka dan
+// tab ini masuk background. send-form (multipart) + keepalive keluar sekali
+// jalan dan tetap terkirim walau halaman ditinggalkan.
 function kirimEmail(o) {
-  if (!window.emailjs || CFG.emailjs.publicKey === "YOUR_EMAILJS_PUBLIC_KEY") return;
-  emailjs.send(CFG.emailjs.serviceId, CFG.emailjs.templateId, {
+  if (CFG.emailjs.publicKey === "YOUR_EMAILJS_PUBLIC_KEY") return;
+  const form = new FormData();
+  form.append('service_id', CFG.emailjs.serviceId);
+  form.append('template_id', CFG.emailjs.templateId);
+  form.append('user_id', CFG.emailjs.publicKey);
+  const params = {
     to_email: CFG.email,
     from_name: o.nama,
     whatsapp: o.wa,
@@ -1556,6 +1560,10 @@ function kirimEmail(o) {
     total: o.total,
     dp: o.dp,
     catatan: o.cat || '-'
+  };
+  Object.keys(params).forEach(k => form.append(k, params[k]));
+  fetch('https://api.emailjs.com/api/v1.0/email/send-form', {
+    method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body: form
   }).catch(err => console.error('EmailJS gagal mengirim:', err));
 }
 
@@ -1585,14 +1593,15 @@ function kirimSheet(o) {
     total: o.total,
     dp: o.dp
   });
-  // sendBeacon dijamin browser tetap terkirim walau halaman langsung ditinggalkan
-  // ke WhatsApp; text/plain menghindari preflight CORS yang ditolak Apps Script.
-  try {
-    const blob = new Blob([body], {type: 'text/plain;charset=UTF-8'});
-    if (navigator.sendBeacon && navigator.sendBeacon(CFG.sheetsWebhook, blob)) return;
-  } catch (e) { /* lanjut ke fetch di bawah */ }
-  fetch(CFG.sheetsWebhook, {method: 'POST', mode: 'no-cors', keepalive: true, body: body})
-    .catch(err => console.error('Gagal mencatat ke Google Sheets:', err));
+  // credentials:'omit' wajib: jangan pakai sendBeacon, yang selalu membawa cookie.
+  // Pengunjung yang sedang login akun Google di browsernya membawa cookie Google
+  // ke script.google.com, lalu Apps Script membalas halaman error "tidak dapat
+  // membuka file" dan doPost tidak pernah jalan — pesanannya hilang tanpa jejak.
+  // keepalive menjaga request tetap terkirim saat tab masuk background ke WhatsApp;
+  // body string = text/plain, jadi tidak ada preflight CORS.
+  fetch(CFG.sheetsWebhook, {
+    method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body: body
+  }).catch(err => console.error('Gagal mencatat ke Google Sheets:', err));
 }
 
 function tanyaWA(paket) {
