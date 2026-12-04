@@ -99,11 +99,16 @@ persis kegagalan nomor 1 di atas.
 
 Cek berurutan:
 
-1. Buka URL `/exec` di browser — hidup atau tidak (langkah 7 di atas).
+1. Buka URL `/exec` di browser **tab Private / tanpa login Google** — hidup atau
+   tidak (langkah 7 di atas). Di browser yang sedang login akun Google, Google
+   bisa membalas "tidak dapat membuka file" walau deployment-nya sehat. Karena
+   itu website sengaja mengirim booking **tanpa cookie** (`credentials:'omit'`).
+   Jangan diganti ke `sendBeacon`, yang selalu membawa cookie: dulu pesanan dari
+   pengunjung yang sedang login Google hilang karena hal ini.
 2. Apps Script → **Executions**: lihat apakah ada eksekusi `doPost` masuk.
    - Tidak ada eksekusi sama sekali → masalah di sisi website/URL/akses.
    - Ada tapi gagal → baca pesan error-nya; script ini mencatat detail lewat
      `console.log`/`console.error`.
 3. Di browser, buka omentrip.com → DevTools → tab Network → kirim booking tes →
-   cari request ke `script.google.com`. Karena dikirim `no-cors`/`sendBeacon`,
-   isinya tidak bisa dibaca, tapi request-nya harus terlihat keluar.
+   cari request ke `script.google.com`. Karena dikirim `no-cors`, isinya tidak
+   bisa dibaca, tapi request-nya harus terlihat keluar.
