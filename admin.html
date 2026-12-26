@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel Admin | Omen Trip</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="staff.css?v=20261206a">
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+
+<header class="topbar">
+  <a class="brand" href="index.html" data-xhost="public" aria-label="Kembali ke website Omen Trip">Omen<span>Trip</span><small>Admin</small></a>
+  <div class="userbox" id="userbox" hidden>
+    <span id="user-name"></span>
+    <a class="btn btn-ghost btn-sm" href="staff.html" data-xhost="staff" data-xpath="staff.html">Ruang kerja staf</a>
+    <button class="btn btn-ghost btn-sm" id="btn-logout" type="button">Keluar</button>
+  </div>
+</header>
+
+<main id="main">
+  <div id="banner"></div>
+
+  <section id="view-loading" aria-live="polite">
+    <div class="state"><span class="spinner" aria-hidden="true"></span>Memuat...</div>
+  </section>
+
+  <section id="view-login" class="login" hidden>
+    <h1>Masuk Admin</h1>
+    <p class="hint" style="margin-bottom:1rem">Hanya untuk admin Omen Trip.</p>
+    <form id="login-form" class="card" novalidate>
+      <div class="field"><label for="login-email">Email</label>
+        <input id="login-email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="login-pass">Password</label>
+        <input id="login-pass" type="password" autocomplete="current-password" required></div>
+      <p class="msg-err" id="login-err" role="alert" hidden></p>
+      <button class="btn" id="login-btn" type="submit">Masuk</button>
+    </form>
+    <div class="demo-box" id="demo-box" hidden>
+      <strong>Mode demo lokal.</strong> Data hanya tersimpan di browser ini.
+      <button class="btn btn-ghost btn-sm" type="button" data-demo="admin@demo.local">Masuk sebagai Admin demo</button>
+    </div>
+  </section>
+
+  <section id="view-denied" hidden>
+    <div class="state state-err"><strong>Halaman ini hanya untuk admin.</strong>Akun kamu tidak punya peran admin.<br>
+      <a class="btn btn-ghost btn-sm" href="staff.html" data-xhost="staff" data-xpath="staff.html" style="margin-top:.7rem">Ke ruang kerja staf</a></div>
+  </section>
+
+  <section id="view-app" hidden>
+    <div class="card-head">
+      <div><h1>Panel Admin</h1><p class="hint">Ubah isi website dan kelola akun tour guide. Perubahan website baru tampil setelah kamu menekan Terbitkan.</p></div>
+      <div class="btn-row" style="align-items:center">
+        <span class="hint" id="dirty-flag" aria-live="polite"></span>
+        <button class="btn" type="button" id="btn-publish">Terbitkan ke website</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Menu admin" id="tablist"></div>
+    <div id="panel" role="tabpanel" tabindex="-1"></div>
+  </section>
+</main>
+
+<dialog id="confirm-dlg">
+  <form method="dialog">
+    <h3 id="confirm-title">Konfirmasi</h3>
+    <p id="confirm-text"></p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" value="cancel">Batal</button>
+      <button class="btn btn-danger" value="ok">Ya, lanjutkan</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="hosts.js?v=20261206a"></script>
+<script type="module" src="admin.js?v=20261206a"></script>
+</body>
+</html>

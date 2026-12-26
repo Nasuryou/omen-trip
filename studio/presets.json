@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "categories": [
+    { "id": "musim", "label": "Musim" },
+    { "id": "gaya", "label": "Gaya" }
+  ],
+  "presets": [
+    { "id": "japanese-winter-soft-icy-blue", "name": "Japanese Winter: Soft Icy Blue", "category": "musim",
+      "desc": "Langit cyan pastel, salju terang kebiruan, kontras lembut. Dicocokkan ke foto referensi.",
+      "lut": "luts/japanese-winter-soft-icy-blue.cube", "intensity": 80, "look": { "vignette": -33 } },
+    { "id": "sakura-spring", "name": "Sakura Spring", "category": "musim",
+      "desc": "Pink lembut, highlight krem, kulit tetap natural.", "lut": "luts/sakura-spring.cube", "intensity": 80, "look": {} },
+    { "id": "japanese-summer", "name": "Japanese Summer", "category": "musim",
+      "desc": "Hijau segar, langit biru jernih, warna hidup tapi wajar.", "lut": "luts/japanese-summer.cube", "intensity": 80, "look": {} },
+    { "id": "momiji-autumn", "name": "Momiji Autumn", "category": "musim",
+      "desc": "Amber hangat, merah daun maple, highlight keemasan.", "lut": "luts/momiji-autumn.cube", "intensity": 80, "look": {} },
+    { "id": "mount-fuji-dream", "name": "Mount Fuji Dream", "category": "musim",
+      "desc": "Biru pastel, gunung berkabut lembut, nuansa sinematik.", "lut": "luts/mount-fuji-dream.cube", "intensity": 80, "look": {} },
+    { "id": "kyoto-cinematic", "name": "Kyoto Cinematic", "category": "gaya",
+      "desc": "Warna diredam, tanah hangat, kontras sinematik.", "lut": "luts/kyoto-cinematic.cube", "intensity": 80, "look": { "vignette": -15 } },
+    { "id": "tokyo-night", "name": "Tokyo Night", "category": "gaya",
+      "desc": "Bayangan navy pekat, neon terkendali, suasana malam.", "lut": "luts/tokyo-night.cube", "intensity": 80, "look": { "noise": 20 } },
+    { "id": "japanese-film", "name": "Japanese Film", "category": "gaya",
+      "desc": "Warna analog, grain halus, highlight lembut.", "lut": "luts/japanese-film.cube", "intensity": 80, "look": { "grain": 22 } },
+    { "id": "clean-portrait", "name": "Clean Portrait", "category": "gaya",
+      "desc": "Kulit natural, eksposur seimbang, kontras tipis.", "lut": "luts/clean-portrait.cube", "intensity": 80, "look": {} },
+    { "id": "natural-travel", "name": "Natural Travel", "category": "gaya",
+      "desc": "Warna realistis dengan sentuhan minimal.", "lut": "luts/natural-travel.cube", "intensity": 80, "look": {} }
+  ]
+}

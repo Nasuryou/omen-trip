@@ -1,0 +1,17 @@
+{
+  "projects": {
+    "default": "omen-trip"
+  },
+  "targets": {
+    "omen-trip": {
+      "hosting": {
+        "staff": [
+          "omen-trip-staff"
+        ],
+        "admin": [
+          "omen-trip-admin"
+        ]
+      }
+    }
+  }
+}
