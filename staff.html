@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ruang Kerja Tour Leader | Omen Trip</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="staff.css?v=20261206a">
+</head>
+<body class="staff-page">
+<a class="skip" href="#main" data-i18n>Lewati ke konten</a>
+
+<header class="topbar">
+  <a class="brand" href="index.html" data-xhost="public" aria-label="Kembali ke website Omen Trip" data-i18n-attr="aria-label">Omen<span>Trip</span><small data-i18n>Staf</small></a>
+  <div class="top-right">
+    <div id="lang-box"></div>
+    <div class="userbox" id="userbox" hidden>
+      <span id="user-name"></span>
+      <span class="chip" id="user-role"></span>
+      <a class="btn btn-ghost btn-sm" id="admin-link" href="admin.html" data-xhost="admin" data-xpath="admin.html" hidden data-i18n>Panel admin</a>
+      <button class="btn btn-ghost btn-sm" id="btn-logout" type="button" data-i18n>Keluar</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div id="banner"></div>
+
+  <section id="view-loading" aria-live="polite">
+    <div class="state"><span class="spinner" aria-hidden="true"></span><span data-i18n>Memuat...</span></div>
+  </section>
+
+  <section id="view-login" class="login" hidden>
+    <h1 data-i18n>Masuk Staf</h1>
+    <p class="hint" style="margin-bottom:1rem" data-i18n>Untuk tour leader dan admin Omen Trip. Akun dibuat oleh admin.</p>
+    <form id="login-form" class="card" novalidate>
+      <div class="field">
+        <label for="login-email" data-i18n>Email</label>
+        <input id="login-email" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="login-pass" data-i18n>Password</label>
+        <input id="login-pass" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="msg-err" id="login-err" role="alert" hidden></p>
+      <div class="btn-row">
+        <button class="btn" id="login-btn" type="submit" data-i18n>Masuk</button>
+        <button class="btn btn-ghost" id="forgot-btn" type="button" data-i18n>Lupa password</button>
+      </div>
+    </form>
+    <div class="demo-box" id="demo-box" hidden>
+      <strong data-i18n>Mode demo lokal.</strong> <span data-i18n>Firebase belum diisi, jadi data hanya tersimpan di browser ini dan login ini bukan keamanan sungguhan.</span>
+      <span data-i18n>Pilih akun uji coba:</span><br>
+      <button class="btn btn-ghost btn-sm" type="button" data-demo="admin@demo.local" data-i18n>Admin</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-demo="guide-a@demo.local" data-i18n>Guide A (laporan)</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-demo="guide-b@demo.local" data-i18n>Guide B (laporan + foto + jadwal)</button>
+    </div>
+  </section>
+
+  <section id="view-app" hidden>
+    <div class="tabs tabs-fit" role="tablist" aria-label="Menu ruang kerja" data-i18n-attr="aria-label" id="tablist"></div>
+    <div id="panel-report" role="tabpanel" aria-labelledby="tab-report" hidden></div>
+    <div id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden></div>
+    <div id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule" hidden></div>
+    <div id="panel-photo" role="tabpanel" aria-labelledby="tab-photo" hidden></div>
+  </section>
+</main>
+
+<dialog id="confirm-dlg">
+  <form method="dialog">
+    <h3 id="confirm-title">Konfirmasi</h3>
+    <p id="confirm-text"></p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" value="cancel" data-i18n>Batal</button>
+      <button class="btn btn-danger" value="ok" data-i18n>Ya, lanjutkan</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Formulir jadwal tamu: empat isian wajib. Penugasan staf hanya untuk admin, terpisah dari data tamu. -->
+<dialog id="sch-dlg" class="dlg-form" aria-labelledby="sch-title">
+  <form id="sch-form" novalidate>
+    <h3 id="sch-title"></h3>
+    <div class="field"><label for="sch-date" data-i18n>Tanggal berangkat tamu</label>
+      <input id="sch-date" type="date" required aria-describedby="sch-date-err">
+      <p class="field-err" id="sch-date-err" hidden data-i18n>Pilih tanggal berangkat.</p></div>
+    <div class="field"><label for="sch-name" data-i18n>Nama tamu</label>
+      <input id="sch-name" type="text" maxlength="80" autocomplete="off" required aria-describedby="sch-name-err">
+      <p class="field-err" id="sch-name-err" hidden data-i18n>Isi nama tamu.</p></div>
+    <div class="grid g2" style="gap:0 .9rem">
+      <div class="field"><label for="sch-pax" data-i18n>Jumlah tamu</label>
+        <input id="sch-pax" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="sch-pax-err">
+        <p class="field-err" id="sch-pax-err" hidden data-i18n>Isi angka bulat, minimal 1.</p></div>
+      <div class="field"><label for="sch-phone" data-i18n>No. HP tamu</label>
+        <input id="sch-phone" type="tel" maxlength="24" autocomplete="off" required placeholder="0812-3456-7890" aria-describedby="sch-phone-err">
+        <p class="field-err" id="sch-phone-err" hidden data-i18n>Isi nomor HP: angka, boleh diawali + atau 0, minimal 6 angka.</p></div>
+    </div>
+    <fieldset class="sch-assign" id="sch-assign-box" hidden>
+      <legend data-i18n>Penugasan (khusus admin)</legend>
+      <label for="sch-assign" data-i18n>Staf yang bertugas</label>
+      <select id="sch-assign"></select>
+      <p class="hint" data-i18n>Staf yang dipilih bisa melihat dan mengubah jadwal ini.</p>
+    </fieldset>
+    <p class="hint" id="sch-self-note" hidden data-i18n>Jadwal ini ditugaskan ke kamu. Admin bisa memindahkannya ke staf lain.</p>
+    <div class="sch-dup" id="sch-dup" role="alert" hidden></div>
+    <div class="dlg-actions">
+      <button class="btn btn-danger" type="button" id="sch-del" hidden data-i18n>Hapus jadwal</button>
+      <span class="dlg-gap"></span>
+      <button class="btn btn-ghost" type="button" id="sch-cancel" data-i18n>Batal</button>
+      <button class="btn" type="submit" id="sch-save"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Bahasa PDF: hanya berlaku untuk PDF yang akan dicetak, bahasa halaman tidak berubah. -->
+<!-- Foto struk gagal dimuat sebelum cetak: coba lagi, atau cetak dengan tanda "Foto tidak tersedia". -->
+<dialog id="rcfail-dlg" class="dlg-form" aria-labelledby="rcfail-title" aria-describedby="rcfail-text">
+  <form method="dialog">
+    <h3 id="rcfail-title" data-i18n>Foto struk gagal dimuat</h3>
+    <p id="rcfail-text"></p>
+    <ul class="rcfail-list" id="rcfail-list"></ul>
+    <div class="dlg-actions">
+      <button class="btn btn-ghost" value="cancel" data-i18n>Batal</button>
+      <span class="dlg-gap"></span>
+      <button class="btn btn-ghost" value="skip" id="rcfail-skip" data-i18n>Cetak tanpa foto ini</button>
+      <button class="btn" value="retry" id="rcfail-retry" data-i18n>Coba lagi</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="print-dlg" class="dlg-form" aria-labelledby="print-title">
+  <form method="dialog" id="print-form">
+    <h3 id="print-title" data-i18n>Pilih bahasa laporan</h3>
+    <p class="hint" data-i18n>Pilihan ini hanya untuk PDF ini. Bahasa halaman tidak berubah.</p>
+    <fieldset class="lang-pick">
+      <legend class="sr-only" data-i18n>Bahasa PDF</legend>
+      <label class="lang-opt"><input type="radio" name="plang" value="id"><span lang="id">Indonesia</span></label>
+      <label class="lang-opt"><input type="radio" name="plang" value="ja"><span lang="ja">日本語</span></label>
+    </fieldset>
+    <div class="dlg-actions">
+      <span class="dlg-gap"></span>
+      <button class="btn btn-ghost" value="cancel" data-i18n>Batal</button>
+      <button class="btn" value="ok" id="print-go" data-i18n>Lanjut cetak</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="hosts.js?v=20261206a"></script>
+<script type="module" src="staff.js?v=20261206a"></script>
+</body>
+</html>

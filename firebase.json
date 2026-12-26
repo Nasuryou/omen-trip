@@ -1,0 +1,126 @@
+{
+  "hosting": [
+    {
+      "public": ".",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**",
+        "apps-script/**",
+        "studio/tools/**",
+        "**/*.md",
+        "**/*.rules",
+        "_headers",
+        "_redirects",
+        "BACA-SAYA.txt",
+        "CNAME",
+        "premium.html",
+        "premium-assets/**",
+        "admin.html",
+        "admin.js"
+      ],
+      "redirects": [
+        {
+          "source": "/",
+          "destination": "/staff.html",
+          "type": 302
+        }
+      ],
+      "headers": [
+        {
+          "source": "**",
+          "headers": [
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "SAMEORIGIN"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "strict-origin-when-cross-origin"
+            }
+          ]
+        },
+        {
+          "source": "**/*.@(html|js|css)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        }
+      ],
+      "target": "staff"
+    },
+    {
+      "public": ".",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**",
+        "apps-script/**",
+        "studio/tools/**",
+        "**/*.md",
+        "**/*.rules",
+        "_headers",
+        "_redirects",
+        "BACA-SAYA.txt",
+        "CNAME",
+        "premium.html",
+        "premium-assets/**",
+        "staff.html",
+        "staff.js",
+        "photo-studio.*",
+        "studio/**"
+      ],
+      "redirects": [
+        {
+          "source": "/",
+          "destination": "/admin.html",
+          "type": 302
+        }
+      ],
+      "headers": [
+        {
+          "source": "**",
+          "headers": [
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "SAMEORIGIN"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "strict-origin-when-cross-origin"
+            }
+          ]
+        },
+        {
+          "source": "**/*.@(html|js|css)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        }
+      ],
+      "target": "admin"
+    }
+  ]
+}

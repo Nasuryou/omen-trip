@@ -1,0 +1,29 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function profile() { return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data; }
+    function isActive() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        && profile().active == true;
+    }
+    function isAdmin() { return isActive() && profile().role == 'admin'; }
+    function isImage() { return request.resource.contentType.matches('image/.*'); }
+
+    // Foto struk: hanya folder milik sendiri, maksimal 3 MB, harus gambar.
+    match /receipts/{ownerUid}/{allPaths=**} {
+      allow read: if isActive() && (request.auth.uid == ownerUid || isAdmin());
+      allow write: if isActive() && request.auth.uid == ownerUid
+                   && (isAdmin() || profile().perms.report == true)
+                   && request.resource.size < 3 * 1024 * 1024 && isImage();
+      allow delete: if isActive() && (request.auth.uid == ownerUid || isAdmin());
+    }
+
+    // Foto website yang diganti admin: publik boleh melihat, hanya admin yang mengunggah.
+    match /site/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && request.resource.size < 5 * 1024 * 1024 && isImage();
+    }
+  }
+}

@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isActive() { return hasProfile() && profile().active == true; }
+    function isAdmin() { return isActive() && profile().role == 'admin'; }
+    function canReport() { return isAdmin() || (isActive() && profile().perms.report == true); }
+    function canSchedule() { return isAdmin() || (isActive() && profile().perms.get('schedule', false) == true); }
+
+    // Isi jadwal tamu: empat data tamu + penugasan + jejak pembuat. Tanggal = tanggal kalender Jepang 'YYYY-MM-DD'.
+    // No. HP disimpan sebagai teks supaya nol di depan dan tanda + tidak hilang.
+    function validSchedule(d) {
+      return d.keys().hasOnly(['date', 'guestName', 'pax', 'phone', 'assignedUid', 'assignedName', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+        && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.guestName is string && d.guestName.size() > 0 && d.guestName.size() <= 80
+        && d.pax is int && d.pax >= 1 && d.pax <= 999
+        && d.phone is string && d.phone.matches('^[+]?[0-9 ()-]{6,24}$')
+        && d.assignedUid is string && d.assignedUid.size() > 0
+        && d.assignedName is string && d.assignedName.size() <= 80
+        && d.createdBy is string && d.createdAt is int
+        && d.updatedBy == request.auth.uid && d.updatedAt is int;
+    }
+
+    // Laporan uang: tanggal wajib; jumlah tamu boleh kosong, kalau diisi bilangan bulat 1-9999.
+    function validReport(d) {
+      return d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (!('pax' in d) || d.pax == '' || d.pax == null || (d.pax is int && d.pax >= 1 && d.pax <= 9999));
+    }
+
+    // Profil staf: tiap orang boleh membaca profilnya sendiri, hanya admin yang boleh membuat atau mengubah.
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Konfigurasi website (harga, tanggal, teks, foto, preset): publik boleh membaca, hanya admin yang menulis.
+    match /site/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Jadwal tamu (data pribadi tamu, bukan konfigurasi website publik).
+    // Admin: lihat, tambah, ubah, tetapkan staf, hapus. Staf dengan izin Jadwal: tambah untuk dirinya sendiri,
+    // lihat dan ubah jadwal yang ditugaskan kepadanya, tanpa bisa memindahkan penugasan.
+    match /schedules/{scheduleId} {
+      allow read: if isAdmin() || (canSchedule() && resource.data.assignedUid == request.auth.uid);
+      allow create: if validSchedule(request.resource.data)
+                    && request.resource.data.createdBy == request.auth.uid
+                    && (isAdmin() || (canSchedule() && request.resource.data.assignedUid == request.auth.uid));
+      allow update: if validSchedule(request.resource.data)
+                    && request.resource.data.createdBy == resource.data.createdBy
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && (isAdmin() || (canSchedule()
+                        && resource.data.assignedUid == request.auth.uid
+                        && request.resource.data.assignedUid == resource.data.assignedUid
+                        && request.resource.data.assignedName == resource.data.assignedName));
+      allow delete: if isAdmin();
+    }
+
+    // Laporan keuangan: pemilik dan admin. Pemilik laporan tidak bisa diganti setelah dibuat.
+    match /reports/{reportId} {
+      allow create: if canReport() && request.resource.data.ownerUid == request.auth.uid && validReport(request.resource.data);
+      allow read: if isActive() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow update: if ((isActive() && resource.data.ownerUid == request.auth.uid && canReport()) || isAdmin())
+                    && request.resource.data.ownerUid == resource.data.ownerUid && validReport(request.resource.data);
+      allow delete: if isActive() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+    }
+  }
+}

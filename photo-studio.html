@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Photo Studio | Omen Trip</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="staff.css?v=20261206a">
+<link rel="stylesheet" href="photo-studio.css?v=20261206a">
+</head>
+<body class="ps-body">
+<a class="skip" href="#ps-stage" data-i18n>Lewati ke foto</a>
+
+<header class="topbar">
+  <a class="brand" href="index.html" data-xhost="public" aria-label="Kembali ke website Omen Trip" data-i18n-attr="aria-label">Omen<span>Trip</span><small>Photo Studio</small></a>
+  <div class="top-right">
+    <div id="lang-box"></div>
+    <div class="userbox" id="userbox" hidden>
+      <span id="user-name"></span>
+      <a class="btn btn-ghost btn-sm" href="staff.html" data-i18n>Ruang kerja</a>
+      <button class="btn btn-ghost btn-sm" id="btn-logout" type="button" data-i18n>Keluar</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div id="banner"></div>
+  <section id="view-loading" class="ps-gate" aria-live="polite"><div class="state"><span class="spinner" aria-hidden="true"></span><span data-i18n>Memuat...</span></div></section>
+  <section id="view-gate" class="ps-gate" hidden></section>
+
+  <div id="studio" class="ps-app" hidden data-sec="preset">
+    <!-- toolbar atas -->
+    <div class="ps-toolbar" role="toolbar" aria-label="Alat edit foto" data-i18n-attr="aria-label">
+      <button class="ps-tool" type="button" id="t-undo" disabled aria-keyshortcuts="Control+Z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-3"/></svg><span data-i18n>Urungkan</span></button>
+      <button class="ps-tool" type="button" id="t-redo" disabled aria-keyshortcuts="Control+Y"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H9a5 5 0 000 10h3"/></svg><span data-i18n>Ulangi</span></button>
+      <span class="ps-sep" aria-hidden="true"></span>
+      <button class="ps-tool" type="button" id="t-split" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/></svg><span data-i18n>Bandingkan</span></button>
+      <button class="ps-tool" type="button" id="t-hold" disabled aria-keyshortcuts="Backslash" title="Tahan tombol ini (atau tombol \) untuk melihat foto asli" data-i18n-attr="title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n>Tahan: asli</span></button>
+      <button class="ps-tool" type="button" id="t-crop" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v16h16M2 6h16v16"/></svg><span data-i18n>Potong</span></button>
+      <span class="ps-sep" aria-hidden="true"></span>
+      <button class="ps-tool" type="button" id="t-reset" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M20 12a8 8 0 10-2.3 5.6"/></svg><span data-i18n>Reset semua</span></button>
+      <button class="btn ps-export-btn" type="button" id="t-export" disabled data-i18n>Simpan foto</button>
+    </div>
+
+    <!-- pustaka foto -->
+    <section class="ps-lib ps-panel" data-for="foto" aria-labelledby="lib-h">
+      <div class="ps-panel-head"><h2 id="lib-h"><span data-i18n>Foto</span> <span id="lib-count" class="ps-muted"></span></h2></div>
+      <label class="ps-drop" id="drop" for="file-in">
+        <b data-i18n>Tambah foto</b>
+        <span data-i18n>Seret ke sini atau pilih dari perangkat. JPEG, PNG, WebP, dan HEIC dari iPhone. Foto diproses di perangkat ini dan tidak diunggah.</span>
+      </label>
+      <input type="file" id="file-in" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif,.HEIC,.HEIF" multiple class="sr-only">
+      <div id="lib-progress" class="ps-progress-text" aria-live="polite"></div>
+      <div id="lib-errors" class="ps-open-err" role="alert" hidden></div>
+      <div class="ps-lib-list" id="lib-list" role="list"></div>
+    </section>
+
+    <!-- pratinjau -->
+    <section class="ps-stage-wrap" aria-label="Pratinjau foto" data-i18n-attr="aria-label">
+      <div class="ps-stage" id="ps-stage" tabindex="-1">
+        <div class="ps-empty" id="stage-empty">
+          <b data-i18n>Pilih foto untuk mulai mengedit</b>
+          <span data-i18n>Foto diproses di perangkat ini dan tidak diunggah.</span>
+          <label class="btn" for="file-in" data-i18n>Pilih foto</label>
+        </div>
+        <div class="ps-canvas-box" id="canvas-box" hidden>
+          <canvas id="ps-canvas" role="img" aria-label="Pratinjau hasil edit" data-i18n-attr="aria-label"></canvas>
+          <div class="ps-split" id="split" hidden>
+            <div class="ps-split-line"></div>
+            <button class="ps-split-handle" type="button" id="split-handle" aria-label="Geser batas sebelum dan sesudah. Gunakan panah kiri dan kanan." data-i18n-attr="aria-label">
+              <span aria-hidden="true" data-i18n>Sebelum | Sesudah</span></button>
+          </div>
+          <div class="ps-crop" id="crop" hidden>
+            <div class="ps-crop-rect" id="crop-rect" tabindex="0" aria-label="Area potong. Seret untuk menggeser, gunakan panah untuk menggeser, Shift dan panah untuk mengubah ukuran." data-i18n-attr="aria-label">
+              <span class="h nw" data-h="nw"></span><span class="h ne" data-h="ne"></span><span class="h sw" data-h="sw"></span><span class="h se" data-h="se"></span>
+            </div>
+          </div>
+          <span class="ps-tag" id="stage-tag" aria-live="polite"></span>
+        </div>
+        <div class="ps-busy" id="stage-busy" hidden><span class="spinner" aria-hidden="true"></span><span id="busy-text"></span></div>
+      </div>
+    </section>
+
+    <!-- kategori preset -->
+    <div class="ps-cats" role="group" aria-label="Kategori preset" data-i18n-attr="aria-label" id="cats"></div>
+    <!-- strip preset -->
+    <div class="ps-strip" id="strip" role="group" aria-label="Preset"></div>
+
+    <!-- panel kontrol -->
+    <div class="ps-controls" id="controls">
+      <section class="ps-panel" data-for="preset" aria-labelledby="h-preset">
+        <div class="ps-panel-head"><h2 id="h-preset" data-i18n>Preset</h2><span class="ps-muted" id="preset-name"></span></div>
+        <div id="sl-intensity"></div>
+        <label class="check"><input type="checkbox" id="adaptive"> <span data-i18n>Mode adaptif (sesuaikan dengan kondisi cahaya)</span></label>
+        <p class="hint" id="adaptive-info"></p>
+        <label class="check"><input type="checkbox" id="skin"> <span data-i18n>Jaga warna kulit dari efek preset</span></label>
+        <p class="hint" data-i18n>Mendeteksi rentang warna kulit, bukan mendeteksi orang. Langit atau benda berwarna serupa bisa ikut terlindungi.</p>
+        <details class="ps-sub">
+          <summary data-i18n>Simpan, impor, dan ekspor preset</summary>
+          <div class="field"><label for="up-name" data-i18n>Nama preset saya</label><input id="up-name" type="text" maxlength="40" placeholder="Contoh: Shirakawa sore" data-i18n-attr="placeholder"></div>
+          <div class="btn-row">
+            <button class="btn btn-ghost btn-sm" type="button" id="up-save" data-i18n>Simpan sebagai preset saya</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="json-export" data-i18n>Ekspor pengaturan (.json)</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="json-import-btn" data-i18n>Impor pengaturan (.json)</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="cube-import-btn" data-i18n>Impor LUT (.cube)</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="ref-own-btn" data-i18n>Pakai foto referensi sendiri</button>
+          </div>
+          <input type="file" id="ref-own" accept="image/*,.heic,.heif" class="sr-only" tabindex="-1">
+          <input type="file" id="json-import" accept="application/json,.json" class="sr-only" tabindex="-1">
+          <input type="file" id="cube-import" accept=".cube" class="sr-only" tabindex="-1">
+          <p class="hint" data-i18n>Preset dan LUT impor tersimpan di browser ini saja.</p>
+          <div id="user-preset-list" class="ps-mini-list"></div>
+        </details>
+      </section>
+
+      <section class="ps-panel" data-for="cahaya" aria-labelledby="h-basic">
+        <div class="ps-panel-head"><h2 id="h-basic" data-i18n>Cahaya</h2><button class="btn btn-ghost btn-sm" type="button" data-reset-group="basic" data-i18n>Reset</button></div>
+        <div id="sl-basic"></div>
+      </section>
+
+      <section class="ps-panel" data-for="warna" aria-labelledby="h-color">
+        <div class="ps-panel-head"><h2 id="h-color" data-i18n>Warna</h2><button class="btn btn-ghost btn-sm" type="button" data-reset-group="color" data-i18n>Reset</button></div>
+        <div id="sl-color"></div>
+        <h3 class="ps-h3" data-i18n>Campuran HSL</h3>
+        <div class="ps-chips" id="hsl-bands" role="group" aria-label="Pilih warna" data-i18n-attr="aria-label"></div>
+        <div id="sl-hsl"></div>
+        <h3 class="ps-h3" data-i18n>Color grading</h3>
+        <div id="sl-grade"></div>
+      </section>
+
+      <section class="ps-panel" data-for="efek" aria-labelledby="h-fx">
+        <div class="ps-panel-head"><h2 id="h-fx" data-i18n>Efek</h2><button class="btn btn-ghost btn-sm" type="button" data-reset-group="effects" data-i18n>Reset</button></div>
+        <div id="sl-fx"></div>
+      </section>
+
+      <section class="ps-panel" data-for="potong" aria-labelledby="h-crop">
+        <div class="ps-panel-head"><h2 id="h-crop" data-i18n>Potong dan putar</h2><button class="btn btn-ghost btn-sm" type="button" id="geo-reset" data-i18n>Reset</button></div>
+        <div class="ps-chips" id="aspects" role="group" aria-label="Rasio" data-i18n-attr="aria-label"></div>
+        <div class="btn-row" style="margin:.6rem 0">
+          <button class="btn btn-ghost btn-sm" type="button" id="rot-l" data-i18n>Putar kiri</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="rot-r" data-i18n>Putar kanan</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="flip-h" aria-pressed="false" data-i18n>Balik kiri-kanan</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="flip-v" aria-pressed="false" data-i18n>Balik atas-bawah</button>
+        </div>
+        <div id="sl-straighten"></div>
+        <div class="btn-row"><button class="btn btn-sm" type="button" id="crop-done" hidden data-i18n>Selesai memotong</button></div>
+        <p class="hint" id="crop-hint"></p>
+      </section>
+
+      <section class="ps-panel" data-for="ekspor" aria-labelledby="h-export">
+        <div class="ps-panel-head"><h2 id="h-export" data-i18n>Simpan hasil</h2></div>
+        <div class="grid g2">
+          <div class="field"><label for="ex-format" data-i18n>Format</label>
+            <select id="ex-format"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
+          <div class="field"><label for="ex-size" data-i18n>Ukuran</label>
+            <select id="ex-size"><option value="0" data-i18n>Resolusi penuh</option><option value="4096" data-i18n>Sisi terpanjang 4096 px</option><option value="3000" data-i18n>Sisi terpanjang 3000 px</option><option value="2048" data-i18n>Sisi terpanjang 2048 px</option><option value="1600" data-i18n>Sisi terpanjang 1600 px</option><option value="1080" data-i18n>Sisi terpanjang 1080 px (Instagram)</option></select></div>
+        </div>
+        <div id="sl-quality"></div>
+        <label class="check"><input type="checkbox" id="wm-on"> <span data-i18n>Tambahkan watermark</span></label>
+        <div class="field"><label for="wm-text" class="sr-only" data-i18n>Teks watermark</label><input type="text" id="wm-text" maxlength="60"></div>
+        <div class="btn-row">
+          <button class="btn" type="button" id="ex-one" disabled data-i18n>Simpan foto ini</button>
+          <button class="btn btn-ghost" type="button" id="ex-all" disabled data-i18n>Simpan semua foto (ZIP)</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" id="apply-all" disabled style="margin-top:.6rem" data-i18n>Terapkan pengaturan foto ini ke semua foto</button>
+        <div class="progress" id="ex-progress" hidden style="margin-top:.7rem"><i style="width:0"></i></div>
+        <p class="hint" id="ex-msg" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <!-- bilah bawah (HP) -->
+    <nav class="ps-bottombar" aria-label="Bagian editor" data-i18n-attr="aria-label" id="bottombar">
+      <button type="button" data-sec="foto" data-i18n>Foto</button>
+      <button type="button" data-sec="preset" data-i18n>Preset</button>
+      <button type="button" data-sec="cahaya" data-i18n>Cahaya</button>
+      <button type="button" data-sec="warna" data-i18n>Warna</button>
+      <button type="button" data-sec="efek" data-i18n>Efek</button>
+      <button type="button" data-sec="ekspor" data-i18n>Simpan</button>
+    </nav>
+  </div>
+</main>
+
+<dialog id="confirm-dlg">
+  <form method="dialog">
+    <h3 id="confirm-title">Konfirmasi</h3>
+    <p id="confirm-text"></p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" value="cancel" data-i18n>Batal</button>
+      <button class="btn btn-danger" value="ok" data-i18n>Ya, lanjutkan</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="hosts.js?v=20261206a"></script>
+<script type="module" src="studio/app.js?v=20261206a"></script>
+</body>
+</html>
